@@ -2,9 +2,11 @@ using UnityEngine;
 
 public class WorldSettings : MonoBehaviour
 {
-    public int siteCount = 40;
-    public float worldSize = 10f;
+    public int siteCount = 1000;
+    public int tectonicCount = 15;
+    public float worldSize = 40f;
     public int seed = 1;
+
 
     public static WorldSettings Instance { get; private set; }
 

@@ -23,13 +23,12 @@ public class VoronoiCell : MonoBehaviour
         this.site = site;
         this.corners = corners.ToArray();
         this.seed = seed;
-        SetColor(color);
+        //SetColor();
     }
 
     // every cell shares one material, the color is a per-renderer override
-    public void SetColor(Color c)
+    public void SetColor()
     {
-        if(WorldNoise.Instance == null){Debug.Log("FYUCK");}
         Biome biome = WorldNoise.Instance.GetBiomeHeight(site);
         color = biome.color;
         if (block == null) block = new MaterialPropertyBlock();

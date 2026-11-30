@@ -13,6 +13,7 @@ public class VoronoiCellObjects : MonoBehaviour
     Material material;
     string status = "";
 
+    
     void Start() 
     { 
         Generate(); 
@@ -41,11 +42,11 @@ public class VoronoiCellObjects : MonoBehaviour
     public void Generate()
     {
         Clear();
-
+        //Select sites from a Poisson Disc sample
         List<Vector2> sites = PoissonDiscSampler.GenerateN(WorldSettings.Instance.worldSize, WorldSettings.Instance.worldSize, WorldSettings.Instance.siteCount);
-        // the play area is passed as the minimum bounding box, so even a handful of sites fills the whole area
+        //create voronoi from sites, with play area as bounding box
         DCEL diagram = new Voronoi().GenerateVoronoiDiagram(sites, new Vector2(WorldSettings.Instance.worldSize, WorldSettings.Instance.worldSize), new Vector2(0, 0));
-
+        
         EnsureMaterial();
 
         Vector2 areaMin = new Vector2(0, 0), areaMax = new Vector2(WorldSettings.Instance.worldSize, WorldSettings.Instance.worldSize);
@@ -59,7 +60,7 @@ public class VoronoiCellObjects : MonoBehaviour
             CreateCell(id, face, poly);
             built++;
         }
-
+        GetComponent<Tectonics>().GenerateTectonics(transform);
         FitCamera();
         status = $"seed {WorldSettings.Instance.seed} | {built} cell objects | R = new seed";
     }
@@ -161,6 +162,7 @@ public class VoronoiCellObjects : MonoBehaviour
 
     void Clear()
     {
+        GetComponent<Tectonics>().ClearTectonics();
         for (int i = transform.childCount - 1; i >= 0; i--)
         {
             GameObject child = transform.GetChild(i).gameObject;
