@@ -2,8 +2,10 @@ using UnityEngine;
 
 public class WorldSettings : MonoBehaviour
 {
-    public int siteCount = 1000;
+    public int siteCount = 2000;
     public int tectonicCount = 15;
+    [Tooltip("Share of the playable space (everything inside the always-ocean perimeter cells) that is land.")]
+    [Range(0.1f, 0.95f)] public float landFraction = 0.7f;
     public float worldSize = 40f;
     public int seed = 1;
 

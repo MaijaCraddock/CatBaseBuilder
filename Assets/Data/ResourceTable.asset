@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f4ecdb35558cb14aa4dffd2fef4fcbb, type: 3}
+  m_Name: ResourceTable
+  m_EditorClassIdentifier: Assembly-CSharp::ResourceTable
+  resources:
+  - name: Gold
+    kind: 1
+    color: {r: 1, g: 0.84, b: 0.1, a: 1}
+    showGlyph: 1
+    glyph: G
+    terrains: 40
+    minFeet: 3200
+    maxFeet: 6000
+    noiseScale: 70
+    threshold: 0.85
+    amountMin: 20
+    amountMax: 200
+    largeAmount: 110
+  - name: Iron
+    kind: 1
+    color: {r: 0.62, g: 0.3, b: 0.2, a: 1}
+    showGlyph: 1
+    glyph: I
+    terrains: 42
+    minFeet: 2300
+    maxFeet: 6000
+    noiseScale: 38
+    threshold: 0.78
+    amountMin: 100
+    amountMax: 1000
+    largeAmount: 550
+  - name: Copper
+    kind: 1
+    color: {r: 0.85, g: 0.52, b: 0.25, a: 1}
+    showGlyph: 1
+    glyph: C
+    terrains: 58
+    minFeet: 600
+    maxFeet: 4000
+    noiseScale: 45
+    threshold: 0.82
+    amountMin: 80
+    amountMax: 700
+    largeAmount: 390
+  - name: Coal
+    kind: 1
+    color: {r: 0.12, g: 0.12, b: 0.14, a: 1}
+    showGlyph: 1
+    glyph: K
+    terrains: 46
+    minFeet: 100
+    maxFeet: 3200
+    noiseScale: 34
+    threshold: 0.8
+    amountMin: 100
+    amountMax: 900
+    largeAmount: 500
+  - name: Stone
+    kind: 1
+    color: {r: 0.68, g: 0.68, b: 0.7, a: 1}
+    showGlyph: 1
+    glyph: S
+    terrains: 8
+    minFeet: 0
+    maxFeet: 6000
+    noiseScale: 50
+    threshold: 0.45
+    amountMin: 200
+    amountMax: 2000
+    largeAmount: 1100
+  - name: Tree
+    kind: 0
+    color: {r: 0.1, g: 0.35, b: 0.12, a: 1}
+    showGlyph: 0
+    glyph: T
+    terrains: 4
+    minFeet: 0
+    maxFeet: 6000
+    noiseScale: 40
+    threshold: 0
+    amountMin: 40
+    amountMax: 120
+    largeAmount: 80
+  - name: Scattered Tree
+    kind: 0
+    color: {r: 0.1, g: 0.35, b: 0.12, a: 1}
+    showGlyph: 0
+    glyph: T
+    terrains: 2
+    minFeet: 0
+    maxFeet: 6000
+    noiseScale: 45
+    threshold: 0.78
+    amountMin: 10
+    amountMax: 40
+    largeAmount: 25

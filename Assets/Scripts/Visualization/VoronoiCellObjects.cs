@@ -9,29 +9,70 @@ public class VoronoiCellObjects : MonoBehaviour
     public Color perimeterColor = new Color(0.05f, 0.05f, 0.08f, 1f);
     public bool addColliders = true;
     public bool fitCamera = true;
+    [Tooltip("Tectonic view overlay: radius of the pole marker and width of the equator band (positions come from PlanetAxis).")]
+    public float poleRadius = 0.4f;
+    public float equatorWidth = 0.3f;
+    public enum ViewMode { Voronoi, Tectonic, Boundaries, Crust, Heightmap, Tiles }
+    [Tooltip("Voronoi: one color per cell. Tectonic: one color per plate. Boundaries: converging (orange) and diverging (navy) borders on a neutral base. Crust: continental vs oceanic plates. Heightmap: ocean depth and land elevation. Tiles: the tile grid, one pixel per tile, colored by the owning region. T cycles through them in play mode.")]
+    public ViewMode viewMode = ViewMode.Voronoi;
 
     Material material;
+    public Material CellMaterial { get { return material; } }          // the one material every region mesh shares
+    GameObject guides;
     string status = "";
 
     
-    void Start() 
-    { 
-        Generate(); 
-    }
-
-    void Update()
+    void Start()
     {
-#if ENABLE_LEGACY_INPUT_MANAGER
-        if (Input.GetKeyDown(KeyCode.R)) 
-        { 
-            WorldSettings.Instance.SetSeed(); 
-            WorldNoise.Instance.SetOffsets();
-            Generate(); 
-        }
-#endif
+        // zoom and pan the map with the mouse (MapCamera); added here if the scene's camera does not have it yet
+        if (fitCamera && Camera.main != null && Camera.main.orthographic && Camera.main.GetComponent<MapCamera>() == null)
+            Camera.main.gameObject.AddComponent<MapCamera>();
+        if (GetComponent<TileInspector>() == null) gameObject.AddComponent<TileInspector>();       // left click a tile to see what it is
+        if (GetComponent<PointOfInterestMarkers>() == null) gameObject.AddComponent<PointOfInterestMarkers>();   // markers for the points of interest
+        GameInput input = GameInput.GetOrCreate();
+        input.OnRegenerateAction += GameInput_OnRegenerateAction;
+        input.OnCycleViewAction += GameInput_OnCycleViewAction;
+        input.OnCycleTileLayerAction += GameInput_OnCycleTileLayerAction;
+        Generate();
     }
 
-    void OnGUI() { GUI.Label(new Rect(10, 10, 700, 24), status); }
+    void OnDestroy()
+    {
+        if (GameInput.Instance == null) return;
+        GameInput.Instance.OnRegenerateAction -= GameInput_OnRegenerateAction;
+        GameInput.Instance.OnCycleViewAction -= GameInput_OnCycleViewAction;
+        GameInput.Instance.OnCycleTileLayerAction -= GameInput_OnCycleTileLayerAction;
+    }
+
+    // R: a new seed and a new world
+    void GameInput_OnRegenerateAction(object sender, System.EventArgs e)
+    {
+        WorldSettings.Instance.SetSeed();
+        WorldNoise.Instance.SetOffsets();
+        Generate();
+    }
+
+    // T: next view
+    void GameInput_OnCycleViewAction(object sender, System.EventArgs e)
+    {
+        viewMode = (ViewMode)(((int)viewMode + 1) % System.Enum.GetValues(typeof(ViewMode)).Length);
+        if (material != null) PushMaterialSettings();
+    }
+
+    // Y: next tile layer in the Tiles view
+    void GameInput_OnCycleTileLayerAction(object sender, System.EventArgs e)
+    {
+        TileMap tm = GetComponent<TileMap>();
+        if (tm != null) tm.CycleLayer();
+    }
+
+    // {view} is replaced with the current view mode, so the label follows the T key between generations
+    void OnGUI()
+    {
+        TileMap tm = GetComponent<TileMap>();
+        string text = status.Replace("{view}", viewMode.ToString()).Replace("{layer}", tm != null ? tm.layer.ToString() : "");
+        GUI.Label(new Rect(10, 10, 1800, 24), text);
+    }
 
     // live tweaking from the inspector while playing
     void OnValidate() { if (material != null) PushMaterialSettings(); }
@@ -61,8 +102,25 @@ public class VoronoiCellObjects : MonoBehaviour
             built++;
         }
         GetComponent<Tectonics>().GenerateTectonics(transform);
+        Heightmap heightmap = GetComponent<Heightmap>();
+        if (heightmap != null) heightmap.Generate();
+        TileMap tileMap = GetComponent<TileMap>();
+        if (tileMap != null)
+        {
+            var regions = new List<VoronoiCell>();
+            for (int i = 0; i < transform.childCount; i++)
+            {
+                VoronoiCell region = transform.GetChild(i).GetComponent<VoronoiCell>();
+                if (region != null && region.face != null) regions.Add(region);
+            }
+            tileMap.Generate(regions, WorldSettings.Instance.worldSize);
+        }
+        BuildGuides();
+        UpdateArrows();
         FitCamera();
-        status = $"seed {WorldSettings.Instance.seed} | {built} cell objects | R = new seed";
+        status = $"seed {WorldSettings.Instance.seed} | {built} cell objects | R = new seed | T = toggle view ({{view}})"
+               + (heightmap != null ? " | " + heightmap.Summary : "")
+               + (tileMap != null ? " | Y = tile layer ({layer}) | " + tileMap.TerrainSummary : "");
     }
 
     void CreateCell(int id, Face face, List<Vector2> poly)
@@ -158,16 +216,86 @@ public class VoronoiCellObjects : MonoBehaviour
     {
         material.SetFloat("_EdgeWidth", perimeterWidth);
         material.SetColor("_EdgeColor", perimeterColor);
+        material.SetFloat("_Mode", (float)viewMode);
+        UpdateArrows();
+    }
+
+    // plate movement arrows are only shown in the tectonic plate view
+    void UpdateArrows()
+    {
+        bool show = viewMode == ViewMode.Tectonic || viewMode == ViewMode.Boundaries;   // the plate motion views
+        if (guides != null) guides.SetActive(show);
+        TileMap tileMap = GetComponent<TileMap>();
+        if (tileMap != null) tileMap.SetViewVisible(viewMode == ViewMode.Tiles);
+        for (int i = 0; i < transform.childCount; i++)
+        {
+            VoronoiCell cell = transform.GetChild(i).GetComponent<VoronoiCell>();
+            if (cell != null) cell.SetArrowVisible(show);
+        }
+    }
+
+    // Semi-transparent equator band and pole marker, shown in the tectonic view. They live on their own root
+    // object (not under this one) so Clear() and the cell child order are not affected.
+    void BuildGuides()
+    {
+        if (guides != null) DestroyAny(guides);
+        PlanetAxis axis = PlanetAxis.Instance;
+        guides =new GameObject("Tectonic Guides");
+        const float z = -0.5f;
+        Material equatorMat = new Material(Shader.Find("Sprites/Default")) { color = new Color(0.1f, 0.85f, 1f, 0.4f) };
+        Material poleMat = new Material(Shader.Find("Sprites/Default")) { color = new Color(1f, 1f, 1f, 0.5f) };
+
+        // equator: the part of the equator line that lies on the board
+        if (axis != null && axis.TryGetEquatorSegment(out Vector2 eqStart, out Vector2 eqEnd))
+        {
+            var eq = new GameObject("Equator").AddComponent<LineRenderer>();
+            eq.transform.SetParent(guides.transform, false);
+            eq.useWorldSpace = true;
+            eq.sharedMaterial = equatorMat;
+            eq.startWidth = eq.endWidth = equatorWidth;
+            eq.numCapVertices = 0;
+            eq.positionCount = 2;
+            eq.SetPosition(0, transform.TransformPoint(new Vector3(eqStart.x, eqStart.y, z)));
+            eq.SetPosition(1, transform.TransformPoint(new Vector3(eqEnd.x, eqEnd.y, z)));
+        }
+        if (axis == null) return;
+
+        // pole: a filled disc
+        Vector2 p = axis.Pole;
+        var verts = new List<Vector3> { Vector3.zero };
+        var tris = new List<int>();
+        const int segments = 32;
+        for (int i = 0; i < segments; i++)
+        {
+            float a = i * Mathf.PI * 2f / segments;
+            verts.Add(new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * poleRadius);
+            tris.Add(0); tris.Add(1 + i); tris.Add(1 + (i + 1) % segments);
+        }
+        var mesh = new Mesh { name = "Pole" };
+        mesh.SetVertices(verts);
+        mesh.SetTriangles(tris, 0);
+        mesh.RecalculateBounds();
+        var pole = new GameObject("Pole", typeof(MeshFilter), typeof(MeshRenderer));
+        pole.transform.SetParent(guides.transform, false);
+        pole.transform.position = transform.TransformPoint(new Vector3(p.x, p.y, z));
+        pole.GetComponent<MeshFilter>().sharedMesh = mesh;
+        pole.GetComponent<MeshRenderer>().sharedMaterial = poleMat;
     }
 
     void Clear()
     {
+        if (guides != null) { DestroyAny(guides); guides = null; }
+        TileMap tileMapToClear = GetComponent<TileMap>();
+        if (tileMapToClear != null) tileMapToClear.Clear();
         GetComponent<Tectonics>().ClearTectonics();
         for (int i = transform.childCount - 1; i >= 0; i--)
         {
             GameObject child = transform.GetChild(i).gameObject;
             MeshFilter filter = child.GetComponent<MeshFilter>();
             if (filter != null && filter.sharedMesh != null) DestroyAny(filter.sharedMesh);   // meshes are not freed with the object
+            // Destroy is deferred to the end of the frame while playing. Detach first, so the old cells are no longer
+            // children (and not seen by Tectonics or the cell-index lookups) while the new ones are built this frame.
+            child.transform.SetParent(null, false);
             DestroyAny(child);
         }
     }

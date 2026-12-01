@@ -174,6 +174,9 @@ GameObject:
   m_Component:
   - component: {fileID: 106475233}
   - component: {fileID: 106475232}
+  - component: {fileID: 106475234}
+  - component: {fileID: 106475235}
+  - component: {fileID: 106475236}
   m_Layer: 0
   m_Name: WORLDGEN
   m_TagString: Untagged
@@ -198,6 +201,9 @@ MonoBehaviour:
   perimeterColor: {r: 0.05, g: 0.05, b: 0.08, a: 1}
   addColliders: 1
   fitCamera: 1
+  poleRadius: 0.4
+  equatorWidth: 0.3
+  viewMode: 5
 --- !u!4 &106475233
 Transform:
   m_ObjectHideFlags: 0
@@ -213,6 +219,131 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &106475234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 106475231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2138eb34ffc35454b87b29e9a8489212, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Tectonics
+  stallChance: 0.3
+  quadrantExponent: 1
+  medianPlateSpeed: 0.4
+  plateSpeedSpread: 0.5
+  eulerPoleMargin: 1
+  planetSpin: 0
+  arrowLengthInCells: 1
+  heightDecayLength: 0.04
+  continentCount: 3
+  continentCoverageMargin: 0.15
+  minOceanicPlates: 1
+  minContinentSeedShare: 0.03
+  convergentGrowthBias: 0.7
+  continentalColor: {r: 0.78, g: 0.68, b: 0.42, a: 1}
+  oceanicColor: {r: 0.18, g: 0.38, b: 0.68, a: 1}
+  fossilBeltsPerContinent: 2
+  fossilStrengthMin: 0.4
+  fossilWidthMin: 0.05
+  fossilWidthMax: 0.12
+  fossilVariation: 0.4
+  neutralColor: {r: 0.82, g: 0.82, b: 0.82, a: 1}
+  convergentColor: {r: 1, g: 0.5, b: 0.08, a: 1}
+  divergentColor: {r: 0.03, g: 0.1, b: 0.5, a: 1}
+  tintStrength: 1
+--- !u!114 &106475235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 106475231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e31cf89e29f11524bb109bf0d0a88f2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Heightmap
+  continentalBase: 0.55
+  oceanicBase: 0.1
+  mountainHeight: 0.35
+  fossilMountainHeight: 0.25
+  riftDepth: 0.3
+  noiseAmplitude: 0.12
+  noiseScale: 4
+  noiseOctaves: 3
+  edgeFalloffWidth: 0.08
+  edgeDrop: 0.25
+  minLandmasses: 2
+  minLandmassShare: 0.05
+  straitDepth: 0.04
+  continentBoost: 0.15
+  maxRepairSteps: 12
+  maxCrustRerolls: 30
+  deepOceanColor: {r: 0.04, g: 0.13, b: 0.42, a: 1}
+  shallowOceanColor: {r: 0.3, g: 0.62, b: 0.86, a: 1}
+  lowlandColor: {r: 0.36, g: 0.62, b: 0.3, a: 1}
+  highlandColor: {r: 0.62, g: 0.55, b: 0.32, a: 1}
+  mountainColor: {r: 0.5, g: 0.48, b: 0.47, a: 1}
+  snowColor: {r: 0.97, g: 0.97, b: 0.97, a: 1}
+--- !u!114 &106475236
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 106475231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b217268495a65a4ebae87bd817336d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TileMap
+  resolution: 1028
+  layer: 5
+  biomeTable: {fileID: 11400000, guid: 2b39eea041b71b842a380ec9ac56c3aa, type: 2}
+  resourceTable: {fileID: 11400000, guid: 80100fafab518644993289766e1dc497, type: 2}
+  pointOfInterestTypes:
+  - {fileID: 11400000, guid: 3abe17029f59b344d8660c0bd9bd0b45, type: 2}
+  - {fileID: 11400000, guid: f1703a4475f044a47aaca797cecf619f, type: 2}
+  - {fileID: 11400000, guid: aae1c3fc60b11bd48988d8ce6ec9afb9, type: 2}
+  - {fileID: 11400000, guid: e0c030b0a2ff51546a42f21b31ade074, type: 2}
+  poiGridSide: 4
+  lodFullDetailPixelsPerTile: 8
+  lodMipsPerHalving: 1.5
+  tileFadeStartLod: 2.5
+  tileFadeEndLod: 3.5
+  borderFadeStartLod: 3.5
+  borderFadeEndLod: 4.5
+  gridFadeStart: 6
+  gridFadeFull: 12
+  gridColor: {r: 0, g: 0, b: 0, a: 0.35}
+  blendSigma: 0.45
+  detailAmplitude: 0.04
+  ridgeAmplitude: 0.12
+  detailScale: 24
+  straitThreshold: 0.4
+  straitSoftness: 0.25
+  shelfSlope: 0.5
+  waterSmoothingRadius: 3
+  mountainShare: 0.08
+  minLandmassShare: 0.05
+  latitudeWarp: 0.18
+  temperatureNoise: 0.28
+  temperatureNoiseScale: 2.5
+  lapseRate: 0.35
+  rainNoiseWeight: 0.55
+  coastMoistureWeight: 0.35
+  latitudeRainBias: 0.08
+  rainNoiseScale: 3
+  moistureReach: 0.1
+  orographicRain: 0.3
+  rainContrast: 1.6
+  regionTemperatureOffset: 0.1
+  regionRainOffset: 0.15
+  regionOffsetSoftness: 0
 --- !u!1 &153914970
 GameObject:
   m_ObjectHideFlags: 0
@@ -223,6 +354,7 @@ GameObject:
   m_Component:
   - component: {fileID: 153914972}
   - component: {fileID: 153914971}
+  - component: {fileID: 153914973}
   m_Layer: 0
   m_Name: WorldSettings
   m_TagString: Untagged
@@ -242,9 +374,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41079b41523c00d4db791cb3bc4bdce8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldSettings
-  siteCount: 200
+  siteCount: 2000
+  tectonicCount: 15
+  landFraction: 0.7
   worldSize: 10
-  seed: 2
+  seed: 1
 --- !u!4 &153914972
 Transform:
   m_ObjectHideFlags: 0
@@ -260,6 +394,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &153914973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 153914970}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d29004178d1314459048e7a8a598916, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlanetAxis
+  poleCircleRadiusFraction: 0.485
+  cornerArcHalfAngle: 30
+  equatorDistanceFraction: 0.95
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0
@@ -368,6 +517,7 @@ GameObject:
   - component: {fileID: 963194228}
   - component: {fileID: 963194227}
   - component: {fileID: 963194226}
+  - component: {fileID: 963194229}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -418,7 +568,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 5
+  orthographic size: 5.25
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -443,7 +593,100 @@ Transform:
   m_GameObject: {fileID: 963194225}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: -10}
+  m_LocalPosition: {x: 5, y: 5, z: -10}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &963194229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963194225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e5e47dbabe2a054494668246a13be97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapCamera
+  zoomStep: 0.12
+  maxPixelsPerTile: 32
+  keyboardPanSpeed: 0.8
+  edgeOverscroll: 0.3
+  fallbackTileResolution: 1028
+--- !u!1 &1706072415
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1706072417}
+  - component: {fileID: 1706072416}
+  m_Layer: 0
+  m_Name: GameInput
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1706072416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1706072415}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fbc7364cb10b554dac7f02205716fa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameInput
+  scrollUnitsPerNotch: 120
+--- !u!4 &1706072417
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1706072415}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1839532801
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1839532802}
+  m_Layer: 0
+  m_Name: Tectonic Guides
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1839532802
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1839532801}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -458,3 +701,5 @@ SceneRoots:
   - {fileID: 106475233}
   - {fileID: 153914972}
   - {fileID: 22200529}
+  - {fileID: 1839532802}
+  - {fileID: 1706072417}

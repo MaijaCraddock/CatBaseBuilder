@@ -1,0 +1,206 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a158e4f8dd54f7a44a0a86fa1dac929a, type: 3}
+  m_Name: BiomeTable
+  m_EditorClassIdentifier: Assembly-CSharp::BiomeTable
+  biomes:
+  - name: Ocean
+    color: {r: 0.1, g: 0.3, b: 0.65, a: 1}
+    terrain: 0
+    treeDensity: 0
+    coldBelowTemperature: 0
+    coldTerrain: 5
+  - name: Polar
+    color: {r: 0.92, g: 0.95, b: 1, a: 1}
+    terrain: 5
+    treeDensity: 0
+    coldBelowTemperature: 0
+    coldTerrain: 5
+  - name: Tundra
+    color: {r: 0.72, g: 0.7, b: 0.6, a: 1}
+    terrain: 1
+    treeDensity: 0.02
+    coldBelowTemperature: 0
+    coldTerrain: 5
+  - name: Taiga
+    color: {r: 0.14, g: 0.38, b: 0.44, a: 1}
+    terrain: 1
+    treeDensity: 0.65
+    coldBelowTemperature: 0
+    coldTerrain: 5
+  - name: TemperateForest
+    color: {r: 0.3, g: 0.62, b: 0.18, a: 1}
+    terrain: 1
+    treeDensity: 0.75
+    coldBelowTemperature: 0
+    coldTerrain: 5
+  - name: Rainforest
+    color: {r: 0, g: 0.3, b: 0.16, a: 1}
+    terrain: 1
+    treeDensity: 0.92
+    coldBelowTemperature: 0
+    coldTerrain: 5
+  - name: Grassland
+    color: {r: 0.62, g: 0.78, b: 0.34, a: 1}
+    terrain: 1
+    treeDensity: 0.04
+    coldBelowTemperature: 0
+    coldTerrain: 5
+  - name: Savanna
+    color: {r: 0.8, g: 0.72, b: 0.3, a: 1}
+    terrain: 1
+    treeDensity: 0.12
+    coldBelowTemperature: 0
+    coldTerrain: 5
+  - name: Desert
+    color: {r: 0.92, g: 0.82, b: 0.52, a: 1}
+    terrain: 4
+    treeDensity: 0
+    coldBelowTemperature: 0
+    coldTerrain: 5
+  - name: Alpine
+    color: {r: 0.5, g: 0.48, b: 0.46, a: 1}
+    terrain: 3
+    treeDensity: 0
+    coldBelowTemperature: 0.22
+    coldTerrain: 5
+  - name: Foothills
+    color: {r: 0.45, g: 0.55, b: 0.32, a: 1}
+    terrain: 1
+    treeDensity: 0.35
+    coldBelowTemperature: 0
+    coldTerrain: 5
+  - name: Peaks
+    color: {r: 0.68, g: 0.72, b: 0.92, a: 1}
+    terrain: 3
+    treeDensity: 0
+    coldBelowTemperature: 0.5
+    coldTerrain: 5
+  rules:
+  - note: Summits, whatever the climate
+    biome: 11
+    temperatureMin: 0
+    temperatureMax: 1
+    rainfallMin: 0
+    rainfallMax: 1
+    mountain: 1
+    mountainElevationMin: 0.65
+    mountainElevationMax: 1
+  - note: High mountains
+    biome: 9
+    temperatureMin: 0
+    temperatureMax: 1
+    rainfallMin: 0
+    rainfallMax: 1
+    mountain: 1
+    mountainElevationMin: 0.25
+    mountainElevationMax: 0.65
+  - note: Foothills, the lowest slopes
+    biome: 10
+    temperatureMin: 0
+    temperatureMax: 1
+    rainfallMin: 0
+    rainfallMax: 1
+    mountain: 1
+    mountainElevationMin: 0
+    mountainElevationMax: 0.25
+  - note: 'Polar: the coldest'
+    biome: 1
+    temperatureMin: 0
+    temperatureMax: 0.09
+    rainfallMin: 0
+    rainfallMax: 1
+    mountain: 0
+    mountainElevationMin: 0
+    mountainElevationMax: 1
+  - note: Cold and dry
+    biome: 2
+    temperatureMin: 0.09
+    temperatureMax: 0.3
+    rainfallMin: 0
+    rainfallMax: 0.2
+    mountain: 0
+    mountainElevationMin: 0
+    mountainElevationMax: 1
+  - note: Cold and wet
+    biome: 3
+    temperatureMin: 0.09
+    temperatureMax: 0.3
+    rainfallMin: 0.2
+    rainfallMax: 1
+    mountain: 0
+    mountainElevationMin: 0
+    mountainElevationMax: 1
+  - note: Temperate and very dry
+    biome: 8
+    temperatureMin: 0.3
+    temperatureMax: 0.66
+    rainfallMin: 0
+    rainfallMax: 0.16
+    mountain: 0
+    mountainElevationMin: 0
+    mountainElevationMax: 1
+  - note: Temperate and dry
+    biome: 6
+    temperatureMin: 0.3
+    temperatureMax: 0.66
+    rainfallMin: 0.16
+    rainfallMax: 0.36
+    mountain: 0
+    mountainElevationMin: 0
+    mountainElevationMax: 1
+  - note: Temperate and wet
+    biome: 4
+    temperatureMin: 0.3
+    temperatureMax: 0.66
+    rainfallMin: 0.36
+    rainfallMax: 1
+    mountain: 0
+    mountainElevationMin: 0
+    mountainElevationMax: 1
+  - note: Hot and dry
+    biome: 8
+    temperatureMin: 0.66
+    temperatureMax: 1
+    rainfallMin: 0
+    rainfallMax: 0.25
+    mountain: 0
+    mountainElevationMin: 0
+    mountainElevationMax: 1
+  - note: Hot and seasonal
+    biome: 7
+    temperatureMin: 0.66
+    temperatureMax: 1
+    rainfallMin: 0.25
+    rainfallMax: 0.46
+    mountain: 0
+    mountainElevationMin: 0
+    mountainElevationMax: 1
+  - note: Warm and wet
+    biome: 4
+    temperatureMin: 0.66
+    temperatureMax: 0.72
+    rainfallMin: 0.46
+    rainfallMax: 1
+    mountain: 0
+    mountainElevationMin: 0
+    mountainElevationMax: 1
+  - note: Hot and wet
+    biome: 5
+    temperatureMin: 0.72
+    temperatureMax: 1
+    rainfallMin: 0.46
+    rainfallMax: 1
+    mountain: 0
+    mountainElevationMin: 0
+    mountainElevationMax: 1
+  fallbackBiome: 6

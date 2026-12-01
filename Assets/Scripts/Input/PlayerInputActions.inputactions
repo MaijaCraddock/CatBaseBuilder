@@ -1,0 +1,317 @@
+{
+    "name":  "PlayerInputActions",
+    "maps":  [
+                 {
+                     "name":  "Player",
+                     "id":  "4e405a02-d9b1-4158-912f-470200282076",
+                     "actions":  [
+                                     {
+                                         "name":  "Move",
+                                         "type":  "Value",
+                                         "id":  "b380e1fb-1b81-401e-a9a6-c9f25c399770",
+                                         "expectedControlType":  "Vector2",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     },
+                                     {
+                                         "name":  "Zoom",
+                                         "type":  "Value",
+                                         "id":  "4e999efa-ce1a-436b-b3cb-0bb733fb1b17",
+                                         "expectedControlType":  "Axis",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     },
+                                     {
+                                         "name":  "PointerPosition",
+                                         "type":  "Value",
+                                         "id":  "adaccb1d-6800-4328-ad4a-053162c0bbe8",
+                                         "expectedControlType":  "Vector2",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     },
+                                     {
+                                         "name":  "Pan",
+                                         "type":  "Button",
+                                         "id":  "0a4caee5-862b-462f-8966-5f33f128d36b",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "FitView",
+                                         "type":  "Button",
+                                         "id":  "e025fe85-c34c-4cc5-b1a6-9afb45cdd6f0",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "Regenerate",
+                                         "type":  "Button",
+                                         "id":  "9073e7b3-c254-4ea1-9b09-55baec5c76e4",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "CycleView",
+                                         "type":  "Button",
+                                         "id":  "7f72d4ee-bee7-470a-9048-1a3c6f99a7fa",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "CycleTileLayer",
+                                         "type":  "Button",
+                                         "id":  "1a20c817-5742-41d1-89ba-befdd3ea8d6a",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "Select",
+                                         "type":  "Button",
+                                         "id":  "af107f96-89f6-47e7-8dba-8f38088d016a",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     }
+                                 ],
+                     "bindings":  [
+                                      {
+                                          "name":  "WASD",
+                                          "id":  "3ea850ea-a385-45de-b884-ef5ab8b48d16",
+                                          "path":  "2DVector",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Move",
+                                          "isComposite":  true,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "up",
+                                          "id":  "64b3a086-1bef-4312-9c51-ba9b669c58ad",
+                                          "path":  "<Keyboard>/w",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Move",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  true
+                                      },
+                                      {
+                                          "name":  "down",
+                                          "id":  "d448cc7e-fc46-45b6-ac49-560f9f3ea220",
+                                          "path":  "<Keyboard>/s",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Move",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  true
+                                      },
+                                      {
+                                          "name":  "left",
+                                          "id":  "991b7427-46b6-4ca7-b3d6-bfdcb15932c4",
+                                          "path":  "<Keyboard>/a",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Move",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  true
+                                      },
+                                      {
+                                          "name":  "right",
+                                          "id":  "bf19624a-f79d-45d8-b44f-669089d965d5",
+                                          "path":  "<Keyboard>/d",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Move",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  true
+                                      },
+                                      {
+                                          "name":  "Arrows",
+                                          "id":  "1a0c3aa5-a3ea-4a4f-ba10-de29af463f99",
+                                          "path":  "2DVector",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Move",
+                                          "isComposite":  true,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "up",
+                                          "id":  "367b4521-7e6b-4d85-b6b7-7321257f7eab",
+                                          "path":  "<Keyboard>/upArrow",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Move",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  true
+                                      },
+                                      {
+                                          "name":  "down",
+                                          "id":  "11ab86b0-be60-494b-9f56-cb7a5611fb43",
+                                          "path":  "<Keyboard>/downArrow",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Move",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  true
+                                      },
+                                      {
+                                          "name":  "left",
+                                          "id":  "b4fbccec-325c-4a18-bae3-c15b45987cef",
+                                          "path":  "<Keyboard>/leftArrow",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Move",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  true
+                                      },
+                                      {
+                                          "name":  "right",
+                                          "id":  "cfef9553-6d1a-4cab-b409-a22c6a4390f5",
+                                          "path":  "<Keyboard>/rightArrow",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Move",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  true
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "1371c0ba-328a-4608-97fc-b61b3c2d64ab",
+                                          "path":  "<Mouse>/scroll/y",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Zoom",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "61f0fc6d-b0e9-4753-9cc9-52a364c63c60",
+                                          "path":  "<Pointer>/position",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "PointerPosition",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "2792cd4a-9b88-4cf7-bafb-7ada3a0a2d59",
+                                          "path":  "<Mouse>/middleButton",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Pan",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "9773c2a9-9599-42f6-8528-0c6248d81cd1",
+                                          "path":  "<Mouse>/rightButton",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Pan",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "bfd4b60c-e094-4b7b-bb36-15b739081097",
+                                          "path":  "<Keyboard>/f",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "FitView",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "46c208d2-2193-47f3-8a4c-096f5d96fa73",
+                                          "path":  "<Keyboard>/home",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "FitView",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "1679aa30-f025-4831-b766-9ecbaeaf2fa2",
+                                          "path":  "<Keyboard>/r",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Regenerate",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "34cd5b29-d3e2-4c21-ab09-e7c84a181742",
+                                          "path":  "<Keyboard>/t",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "CycleView",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "5c1abf7c-2338-49c4-b0dc-9fbc2074d5f0",
+                                          "path":  "<Keyboard>/y",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "CycleTileLayer",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "40301194-9c73-4896-be58-cd175b97cd84",
+                                          "path":  "<Mouse>/leftButton",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Select",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      }
+                                  ]
+                 }
+             ],
+    "controlSchemes":  [
+
+                       ]
+}
