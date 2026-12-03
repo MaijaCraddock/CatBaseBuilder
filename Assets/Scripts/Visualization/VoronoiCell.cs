@@ -31,6 +31,8 @@ public class VoronoiCell : MonoBehaviour
     Color crustColor = Color.gray;       // crust view: continental or oceanic
     Color heightColor = Color.gray;      // heightmap view: ocean depth / land elevation
     Color tileColor = Color.gray;        // tiles view, zoomed far out: this region's dominant value of the shown tile layer
+    bool fogged;                         // fog of war: the region shows flat fogColor instead of its tile color (see FogOfWar)
+    Color fogColor = Color.gray;
     Color boundaryColor = Color.gray;    // what the tectonic boundary view shows: neutral lerped towards orange / navy by tectonicHeight
 
     MaterialPropertyBlock block;
@@ -76,6 +78,14 @@ public class VoronoiCell : MonoBehaviour
     public void SetTileColor(Color color)
     {
         tileColor = color;
+        ApplyColors();
+    }
+
+    // fog of war on or off for this region in the zoomed out tile view (set by FogOfWar)
+    public void SetFogged(bool fogged, Color fogColor)
+    {
+        this.fogged = fogged;
+        this.fogColor = fogColor;
         ApplyColors();
     }
 
@@ -178,7 +188,7 @@ public class VoronoiCell : MonoBehaviour
         block.SetColor("_BoundaryColor", boundaryColor);
         block.SetColor("_CrustColor", crustColor);
         block.SetColor("_HeightColor", heightColor);
-        block.SetColor("_TileColor", tileColor);
+        block.SetColor("_TileColor", fogged ? fogColor : tileColor);
         GetComponent<MeshRenderer>().SetPropertyBlock(block);
     }
 }

@@ -13,8 +13,46 @@ MonoBehaviour:
   m_Name: ResourceTable
   m_EditorClassIdentifier: Assembly-CSharp::ResourceTable
   resources:
+  - name: Oasis
+    group: 
+    kind: 2
+    consumable: 0
+    color: {r: 0.25, g: 0.6, b: 1, a: 1}
+    showGlyph: 1
+    glyph: "\u2248"
+    terrains: 16
+    minFeet: 0
+    maxFeet: 3000
+    noiseScale: 34
+    threshold: 0.94
+    biomes:
+    - Desert
+    density: 1
+    amountMin: 100
+    amountMax: 600
+    largeAmount: 350
+  - name: Oil
+    group: 
+    kind: 2
+    consumable: 1
+    color: {r: 0.2, g: 0.12, b: 0.25, a: 1}
+    showGlyph: 1
+    glyph: O
+    terrains: 16
+    minFeet: 0
+    maxFeet: 3500
+    noiseScale: 20
+    threshold: 0.92
+    biomes:
+    - Desert
+    density: 1
+    amountMin: 300
+    amountMax: 3000
+    largeAmount: 1650
   - name: Gold
+    group: 
     kind: 1
+    consumable: 1
     color: {r: 1, g: 0.84, b: 0.1, a: 1}
     showGlyph: 1
     glyph: G
@@ -22,12 +60,16 @@ MonoBehaviour:
     minFeet: 3200
     maxFeet: 6000
     noiseScale: 70
-    threshold: 0.85
+    threshold: 0.89
+    biomes: []
+    density: 1
     amountMin: 20
     amountMax: 200
     largeAmount: 110
   - name: Iron
+    group: 
     kind: 1
+    consumable: 1
     color: {r: 0.62, g: 0.3, b: 0.2, a: 1}
     showGlyph: 1
     glyph: I
@@ -35,12 +77,16 @@ MonoBehaviour:
     minFeet: 2300
     maxFeet: 6000
     noiseScale: 38
-    threshold: 0.78
+    threshold: 0.86
+    biomes: []
+    density: 1
     amountMin: 100
     amountMax: 1000
     largeAmount: 550
   - name: Copper
+    group: 
     kind: 1
+    consumable: 1
     color: {r: 0.85, g: 0.52, b: 0.25, a: 1}
     showGlyph: 1
     glyph: C
@@ -48,25 +94,33 @@ MonoBehaviour:
     minFeet: 600
     maxFeet: 4000
     noiseScale: 45
-    threshold: 0.82
+    threshold: 0.9
+    biomes: []
+    density: 1
     amountMin: 80
     amountMax: 700
     largeAmount: 390
   - name: Coal
+    group: 
     kind: 1
+    consumable: 1
     color: {r: 0.12, g: 0.12, b: 0.14, a: 1}
     showGlyph: 1
     glyph: K
     terrains: 46
     minFeet: 100
     maxFeet: 3200
-    noiseScale: 34
-    threshold: 0.8
+    noiseScale: 27
+    threshold: 0.88
+    biomes: []
+    density: 1
     amountMin: 100
     amountMax: 900
     largeAmount: 500
   - name: Stone
+    group: 
     kind: 1
+    consumable: 1
     color: {r: 0.68, g: 0.68, b: 0.7, a: 1}
     showGlyph: 1
     glyph: S
@@ -74,33 +128,43 @@ MonoBehaviour:
     minFeet: 0
     maxFeet: 6000
     noiseScale: 50
-    threshold: 0.45
+    threshold: 0.54
+    biomes: []
+    density: 1
     amountMin: 200
     amountMax: 2000
     largeAmount: 1100
   - name: Tree
+    group: Wood
     kind: 0
-    color: {r: 0.1, g: 0.35, b: 0.12, a: 1}
-    showGlyph: 0
-    glyph: T
+    consumable: 1
+    color: {r: 0.35, g: 0.8, b: 0.3, a: 1}
+    showGlyph: 1
+    glyph: t
     terrains: 4
     minFeet: 0
     maxFeet: 6000
     noiseScale: 40
     threshold: 0
+    biomes: []
+    density: 0.5
     amountMin: 40
     amountMax: 120
     largeAmount: 80
   - name: Scattered Tree
+    group: Wood
     kind: 0
-    color: {r: 0.1, g: 0.35, b: 0.12, a: 1}
-    showGlyph: 0
-    glyph: T
+    consumable: 1
+    color: {r: 0.1, g: 0.42, b: 0.14, a: 1}
+    showGlyph: 1
+    glyph: t
     terrains: 2
     minFeet: 0
     maxFeet: 6000
     noiseScale: 45
-    threshold: 0.78
+    threshold: 0.87
+    biomes: []
+    density: 0.5
     amountMin: 10
     amountMax: 40
     largeAmount: 25

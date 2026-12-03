@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83d211bb8dcd3f24ea7c2981bb8e53aa, type: 3}
+  m_Name: UpgradeList
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeListSO
+  upgrades:
+  - {fileID: 11400000, guid: 7cf3e89700b871848a99c05ae742b1fd, type: 2}
+  - {fileID: 11400000, guid: 0c54490300fc91745a635edd50fb071e, type: 2}
+  - {fileID: 11400000, guid: 2e86aad6e9424e544859ad36f7926ecd, type: 2}
+  - {fileID: 11400000, guid: 934d76891a120434a92a565983274eaa, type: 2}
+  - {fileID: 11400000, guid: d2ce51d8d48ed5647a91de212d52e045, type: 2}
+  - {fileID: 11400000, guid: 2bc6ac0dacd560240a9037b0de9f7310, type: 2}
+  - {fileID: 11400000, guid: 91abf1f0d0b65c248acc7592f348bb21, type: 2}

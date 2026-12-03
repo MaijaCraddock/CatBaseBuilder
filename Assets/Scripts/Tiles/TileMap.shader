@@ -32,6 +32,9 @@ Shader "Unlit/TileMap"
         _GlyphCoverageRed ("Atlas coverage is in red", Float) = 0
         _GlyphFadeStart ("Letters start to show (pixels per tile)", Float) = 8
         _GlyphFadeFull ("Letters fully shown (pixels per tile)", Float) = 14
+        _FogTex ("Fog per tile (255 = fog)", 2D) = "black" {}
+        _FogColor ("Fog color", Color) = (0.5, 0.5, 0.53, 1)
+        _FogOn ("Fog on (0 / 1)", Float) = 0
     }
 
     SubShader
@@ -54,7 +57,9 @@ Shader "Unlit/TileMap"
             float _LodFullDetailPPT, _LodMipsPerHalving, _TileFadeStart, _TileFadeEnd;
             float _GridFadeStart, _GridFadeFull;
             fixed4 _GridColor;
-            sampler2D _FeatureTex, _GlyphAtlas;
+            sampler2D _FeatureTex, _GlyphAtlas, _FogTex;
+            fixed4 _FogColor;
+            float _FogOn;
             float _GlyphOn, _GlyphCoverageRed, _GlyphFadeStart, _GlyphFadeFull;
             float4 _GlyphRect[256];                                  // xy = glyph bottom left in the atlas, zw = step along x
             float4 _GlyphUp[256];                                    // xy = step along y, z = aspect (width / height)
@@ -114,6 +119,13 @@ Shader "Unlit/TileMap"
                 float2 edgePixels = (0.5 - abs(frac(tileUV) - 0.5)) / max(d, 1e-5);     // distance in pixels to the nearest tile edge
                 float gridLine = 1.0 - saturate(min(edgePixels.x, edgePixels.y));
                 c.rgb = lerp(c.rgb, _GridColor.rgb, gridLine * _GridColor.a * gridFade);
+
+                // fog of war: the fog texture follows the same mip levels as the map, so a coarse level is the share of fog in the block
+                if (_FogOn > 0.5)
+                {
+                    float fog = lerp(tex2Dlod(_FogTex, float4(i.uv, 0, lodLow)).r, tex2Dlod(_FogTex, float4(i.uv, 0, lodHigh)).r, lod - lodLow);
+                    c.rgb = lerp(c.rgb, _FogColor.rgb, fog);
+                }
 
                 // fade out to the region meshes behind
                 c.a = 1.0 - smoothstep(_TileFadeStart, _TileFadeEnd, lod);

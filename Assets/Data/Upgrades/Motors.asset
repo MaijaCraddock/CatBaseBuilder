@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa0c148ef5d333741a6ae7843d40e051, type: 3}
+  m_Name: Motors
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeSO
+  displayName: Motors
+  description: 'Faster legs: robots cover more tiles per second.'
+  effect: 2
+  levels:
+  - costs:
+    - resource: Copper
+      amount: 25
+    value: 1
+  - costs:
+    - resource: Copper
+      amount: 40
+    - resource: Coal
+      amount: 20
+    value: 1
+  - costs:
+    - resource: Iron
+      amount: 30
+    - resource: Coal
+      amount: 40
+    value: 1
+  defaultFrequency: 1
+  defaultForGatherers: 1
+  defaultForExplorer: 1

@@ -85,6 +85,24 @@
                                          "processors":  "",
                                          "interactions":  "",
                                          "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "ToggleFog",
+                                         "type":  "Button",
+                                         "id":  "b3365b32-5436-4804-8e76-f9a447fdc0c0",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "ToggleSettings",
+                                         "type":  "Button",
+                                         "id":  "3adce315-8fc1-4e6e-bfb8-bbcab83600d4",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
                                      }
                                  ],
                      "bindings":  [
@@ -305,6 +323,28 @@
                                           "processors":  "",
                                           "groups":  "",
                                           "action":  "Select",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "79d88b3f-7384-4447-8bf9-b3660fb39924",
+                                          "path":  "<Keyboard>/g",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "ToggleFog",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "4da927f1-d3a5-47ef-80fb-a8c0c340e626",
+                                          "path":  "<Keyboard>/escape",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "ToggleSettings",
                                           "isComposite":  false,
                                           "isPartOfComposite":  false
                                       }

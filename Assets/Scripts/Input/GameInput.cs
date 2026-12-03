@@ -13,6 +13,8 @@ public class GameInput : MonoBehaviour
     public event EventHandler OnRegenerateAction;
     public event EventHandler OnCycleViewAction;
     public event EventHandler OnCycleTileLayerAction;
+    public event EventHandler OnToggleSettingsAction;             // Esc: the settings screen
+    public event EventHandler OnToggleFogAction;                  // G: fog of war on / off (debug)
     public event EventHandler OnSelectAction;                     // left mouse button: pick what is under the pointer
 
     [Tooltip("Raw mouse wheel units that make up one notch. Windows reports 120 per notch. Values of 1.5 or less are taken to be notches already. Raise this if zooming is too fast, lower it if it is too slow.")]
@@ -40,6 +42,8 @@ public class GameInput : MonoBehaviour
         playerInputActions.Player.CycleView.performed += CycleView_performed;
         playerInputActions.Player.CycleTileLayer.performed += CycleTileLayer_performed;
         playerInputActions.Player.Select.performed += Select_performed;
+        playerInputActions.Player.ToggleFog.performed += ToggleFog_performed;
+        playerInputActions.Player.ToggleSettings.performed += ToggleSettings_performed;
     }
 
     private void OnDestroy()
@@ -51,6 +55,9 @@ public class GameInput : MonoBehaviour
             playerInputActions.Player.CycleView.performed -= CycleView_performed;
             playerInputActions.Player.CycleTileLayer.performed -= CycleTileLayer_performed;
             playerInputActions.Player.Select.performed -= Select_performed;
+            playerInputActions.Player.ToggleFog.performed -= ToggleFog_performed;
+            playerInputActions.Player.ToggleSettings.performed -= ToggleSettings_performed;
+            playerInputActions.Player.Disable();     // disable before disposing, or Unity warns "Player.Disable() has not been called" (leak)
             playerInputActions.Dispose();
         }
         if (Instance == this) Instance = null;
@@ -60,6 +67,8 @@ public class GameInput : MonoBehaviour
     private void Regenerate_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj) { OnRegenerateAction?.Invoke(this, EventArgs.Empty); }
     private void CycleView_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj) { OnCycleViewAction?.Invoke(this, EventArgs.Empty); }
     private void CycleTileLayer_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj) { OnCycleTileLayerAction?.Invoke(this, EventArgs.Empty); }
+    private void ToggleSettings_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj) { OnToggleSettingsAction?.Invoke(this, EventArgs.Empty); }
+    private void ToggleFog_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj) { OnToggleFogAction?.Invoke(this, EventArgs.Empty); }
     private void Select_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj) { OnSelectAction?.Invoke(this, EventArgs.Empty); }
 
     // WASD / arrow keys: x = right, y = up. Not normalized, so an analog stick would keep its strength.

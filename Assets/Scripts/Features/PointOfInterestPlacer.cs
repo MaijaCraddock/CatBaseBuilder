@@ -19,7 +19,7 @@ public static class PointOfInterestPlacer
 
     class Role { public int type; public int continent; public bool optional; }
 
-    public static List<PointOfInterest> Place(TileMap map, IList<PointOfInterestType> types, int grid, float fillerLandShare = 0.65f)
+    public static List<PointOfInterest> Place(TileMap map, IList<PointOfInterestType> types, int grid, float fillerLandShare = 0.65f, RectInt? reserved = null)
     {
         var result = new List<PointOfInterest>();
         if (types == null || types.Count == 0 || !map.HasMap) return result;
@@ -91,7 +91,7 @@ public static class PointOfInterestPlacer
         for (int cell = 0; cell < cellCount; cell++)
         {
             if (cellRole[cell] == null) { fillerCells.Add(cell); continue; }
-            PointOfInterest poi = PlaceInCell(map, types[cellRole[cell].type], cellRole[cell].type, cell, grid, cellRole[cell].continent);
+            PointOfInterest poi = PlaceInCell(map, types[cellRole[cell].type], cellRole[cell].type, cell, grid, cellRole[cell].continent, reserved);
             if (poi != null) result.Add(poi);
         }
 
@@ -107,7 +107,7 @@ public static class PointOfInterestPlacer
             {
                 int typeIndex = PickFiller(types, fillerTotal);
                 bool wantLand = landAny[cell] >= MinTilesForCell && Random.value < 0.6f;
-                PointOfInterest poi = PlaceInCell(map, types[typeIndex], typeIndex, cell, grid, wantLand ? AnyLand : int.MinValue);
+                PointOfInterest poi = PlaceInCell(map, types[typeIndex], typeIndex, cell, grid, wantLand ? AnyLand : int.MinValue, reserved);
                 if (poi == null) continue;
                 trial.Add(poi);
                 if (LandFraction(map, poi) >= 0.5f) onLand++;
@@ -174,6 +174,11 @@ public static class PointOfInterestPlacer
         return land / (float)(poi.width * poi.height);
     }
 
+    static bool Overlaps(RectInt? reserved, int x, int y, Vector2Int size)
+    {
+        return reserved.HasValue && reserved.Value.Overlaps(new RectInt(x, y, size.x, size.y));
+    }
+
     static bool Matches(int kind, int wanted)
     {
         return wanted == AnyLand ? kind != OceanRole : kind == wanted;
@@ -185,7 +190,7 @@ public static class PointOfInterestPlacer
         return map.OwnerCell(x, y).continentId;
     }
 
-    static PointOfInterest PlaceInCell(TileMap map, PointOfInterestType type, int typeIndex, int cell, int grid, int wanted)
+    static PointOfInterest PlaceInCell(TileMap map, PointOfInterestType type, int typeIndex, int cell, int grid, int wanted, RectInt? reserved)
     {
         int res = map.Resolution;
         int gx = cell % grid, gy = cell / grid;
@@ -198,13 +203,21 @@ public static class PointOfInterestPlacer
 
         int px = -1, py = -1;
         bool anywhere = wanted == int.MinValue;
-        if (anywhere) { px = Random.Range(x0, maxX + 1); py = Random.Range(y0, maxY + 1); }
+        if (anywhere)
+        {
+            for (int attempt = 0; attempt < 60; attempt++)
+            {
+                px = Random.Range(x0, maxX + 1); py = Random.Range(y0, maxY + 1);
+                if (!Overlaps(reserved, px, py, size)) break;
+            }
+        }
         else
         {
             // strict: the whole footprint on the wanted kind; then relaxed: most of it; last resort: one wanted tile
             for (int attempt = 0; attempt < 600 && px < 0; attempt++)
             {
                 int x = Random.Range(x0, maxX + 1), y = Random.Range(y0, maxY + 1);
+                if (Overlaps(reserved, x, y, size)) continue;
                 int matching = 0;
                 for (int yy = y; yy < y + size.y; yy++)
                     for (int xx = x; xx < x + size.x; xx++) if (Matches(KindOf(map, xx, yy), wanted)) matching++;
@@ -215,7 +228,8 @@ public static class PointOfInterestPlacer
             for (int attempt = 0; attempt < 4000 && px < 0; attempt++)
             {
                 int x = Random.Range(x0, x1), y = Random.Range(y0, y1);
-                if (Matches(KindOf(map, x, y), wanted)) { px = Mathf.Min(x, maxX); py = Mathf.Min(y, maxY); }
+                int fx = Mathf.Min(x, maxX), fy = Mathf.Min(y, maxY);
+                if (Matches(KindOf(map, x, y), wanted) && !Overlaps(reserved, fx, fy, size)) { px = fx; py = fy; }
             }
             if (px < 0) return null;
         }

@@ -1,0 +1,14 @@
+Px437_IBM_VGA_9x16.ttf
+  From "The Ultimate Oldschool PC Font Pack" v2.2 by VileR (int10h.org)
+  Downloaded from: https://int10h.org/oldschool-pc-fonts/download/oldschool_pc_font_pack_v2.2_win.zip
+  (file inside the zip: "ttf - Px (pixel outline)/Px437_IBM_VGA_9x16.ttf")
+  Project page: https://int10h.org/oldschool-pc-fonts/
+  License: Creative Commons Attribution-ShareAlike 4.0 International (see LICENSE_Px437_CC-BY-SA-4.0.txt)
+  The font is a re-creation of the IBM VGA 9x16 text mode font (the IBM name is only a description of what it recreates).
+
+Px437_IBM_PS-55_re.ttf, Px437_DOS-V_re_ANK30.ttf, Ac437_IBM_BIOS-2y.ttf
+  From the same pack, "The Ultimate Oldschool PC Font Pack" v2.2 by VileR (int10h.org)
+  Downloaded from: https://int10h.org/oldschool-pc-fonts/download/oldschool_pc_font_pack_v2.2_win.zip
+  (files inside the zip: "ttf - Px (pixel outline)/Px437_IBM_PS-55_re.ttf", "ttf - Px (pixel outline)/Px437_DOS-V_re_ANK30.ttf",
+   "ttf - Ac (aspect-corrected)/Ac437_IBM_BIOS-2y.ttf" - the aspect corrected version, the one for a 5:12 pixel aspect)
+  License: Creative Commons Attribution-ShareAlike 4.0 International (see LICENSE_Px437_CC-BY-SA-4.0.txt)

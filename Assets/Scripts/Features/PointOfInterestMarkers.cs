@@ -13,6 +13,7 @@ public class PointOfInterestMarkers : MonoBehaviour
     TileMap tileMap;
     Texture2D white;
     GUIStyle letterStyle, nameStyle;
+    int styleVersion = -1;
 
     void Start() { tileMap = GetComponent<TileMap>(); }
 
@@ -20,14 +21,16 @@ public class PointOfInterestMarkers : MonoBehaviour
 
     void OnGUI()
     {
-        if (tileMap == null || !tileMap.HasMap || !tileMap.ViewVisible || tileMap.PointsOfInterest.Count == 0) return;
+        if (tileMap == null || !tileMap.HasMap || !tileMap.ViewVisible || ShipScreen.IsOpen) return;
         Camera cam = Camera.main;
         if (cam == null) return;
         EnsureStyles();
 
         float ts = tileMap.TileSize;
+        FogOfWar fog = GetComponent<FogOfWar>();
         foreach (PointOfInterest poi in tileMap.PointsOfInterest)
         {
+            if (fog != null && fog.Ready && !fog.IsTileVisible(poi.Center.y * tileMap.Resolution + poi.Center.x)) continue;     // still in the fog
             Vector3 a = cam.WorldToScreenPoint(transform.TransformPoint(new Vector3(poi.x * ts, poi.y * ts, 0f)));
             Vector3 b = cam.WorldToScreenPoint(transform.TransformPoint(new Vector3((poi.x + poi.width) * ts, (poi.y + poi.height) * ts, 0f)));
             float w = Mathf.Abs(b.x - a.x), h = Mathf.Abs(b.y - a.y);
@@ -50,6 +53,26 @@ public class PointOfInterestMarkers : MonoBehaviour
                 Outline(r, Color.Lerp(color, Color.white, 0.35f), 2f);
             }
             if (w >= nameFromPixels) GUI.Label(new Rect(r.x - 40f, r.y - 20f, r.width + 80f, 18f), poi.type.displayName, nameStyle);
+        }
+
+        // the player's crash site: a bright marker with a P, bigger than the others so it is never lost
+        PlayerBase playerBase = tileMap.PlayerBase;
+        if (playerBase != null)
+        {
+            RectInt c = playerBase.crater;
+            Vector3 a = cam.WorldToScreenPoint(transform.TransformPoint(new Vector3(c.x * ts, c.y * ts, 0f)));
+            Vector3 b = cam.WorldToScreenPoint(transform.TransformPoint(new Vector3(c.xMax * ts, c.yMax * ts, 0f)));
+            float w = Mathf.Abs(b.x - a.x);
+            Vector2 center = new Vector2((a.x + b.x) * 0.5f, Screen.height - (a.y + b.y) * 0.5f);
+            float size = Mathf.Max(w, minMarkerPixels + 4f);
+            if (center.x > -size && center.y > -size && center.x < Screen.width + size && center.y < Screen.height + size)
+            {
+                Rect r = new Rect(center.x - size * 0.5f, center.y - size * 0.5f, size, size);
+                Outline(new Rect(r.x - 2f, r.y - 2f, r.width + 4f, r.height + 4f), new Color(0f, 0f, 0f, 0.9f), 4f);
+                Outline(r, new Color(0.3f, 1f, 0.9f), 2f);
+                if (w < minMarkerPixels + 4f) { Fill(r, new Color(0.3f, 1f, 0.9f, 0.85f)); GUI.Label(r, "P", letterStyle); }
+                else GUI.Label(new Rect(r.x - 40f, r.y - 20f, r.width + 80f, 18f), "Crash site", nameStyle);
+            }
         }
     }
 
@@ -74,8 +97,13 @@ public class PointOfInterestMarkers : MonoBehaviour
             white.SetPixel(0, 0, Color.white);
             white.Apply();
         }
-        if (letterStyle != null) return;
-        letterStyle = new GUIStyle(GUI.skin.label) { fontSize = 11, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
-        nameStyle = new GUIStyle(letterStyle) { fontSize = 12 };
-    }
+        if (letterStyle != null && styleVersion == FontSettings.Version) return;
+        letterStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
+        nameStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
+        if (FontSettings.Instance != null)
+        {
+            FontSettings.Instance.StyleOccupant(letterStyle, 12);            // the letter inside a marker is a tile occupant
+            FontSettings.Instance.StyleDescriptor(nameStyle, 16);            // the name above it is a descriptor
+        }
+        styleVersion = FontSettings.Version;    }
 }

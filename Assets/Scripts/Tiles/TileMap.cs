@@ -51,7 +51,24 @@ public class TileMap : MonoBehaviour
     ResourceTable defaultResourceTable;
     List<PointOfInterestType> defaultPoiTypes;
 
+    [Header("Player start")]
+    [Tooltip("The player's crash site must be at least this many tiles from any water, in every direction.")]
+    [Min(1)] public int spawnClearanceTiles = 15;
+    [Tooltip("The crater is this many tiles on a side.")]
+    [Min(2)] public int craterSize = 6;
+    [Tooltip("The spaceship in the middle of the crater is this many tiles on a side.")]
+    [Min(1)] public int shipSize = 2;
+    [Tooltip("When a map has no valid crash site, it is thrown away and the next seed is tried, up to this many times.")]
+    [Min(1)] public int spawnDiscardLimit = 40;
+
     public const int PoiFeatureBase = 128;                          // feature ids from here on are points of interest
+    public const int CraterFeature = 250;                           // the player's crash crater
+    public const int ShipFeature = 251;                             // the player's spaceship, in the middle of the crater
+
+    // the player's crash site, null if the map has none (the map is then discarded, see VoronoiCellObjects.Generate)
+    public PlayerBase PlayerBase { get; private set; }
+    public bool SpawnFound { get { return PlayerBase != null; } }
+    public string SpawnReport { get; private set; } = "";
 
     public ResourceTable ActiveResourceTable
     {
@@ -91,6 +108,8 @@ public class TileMap : MonoBehaviour
     public string FeatureName(int id)
     {
         if (id <= 0) return "";
+        if (id == CraterFeature) return "Crash crater";
+        if (id == ShipFeature) return "Spaceship";
         if (id >= PoiFeatureBase)
         {
             var types = ActivePointOfInterestTypes;
@@ -101,6 +120,8 @@ public class TileMap : MonoBehaviour
     }
     public Color FeatureColor(int id)
     {
+        if (id == CraterFeature) return new Color(0.16f, 0.11f, 0.09f);        // scorched earth
+        if (id == ShipFeature) return new Color(0.78f, 0.86f, 0.95f);          // bare metal
         if (id >= PoiFeatureBase)
         {
             var types = ActivePointOfInterestTypes;
@@ -187,7 +208,7 @@ public class TileMap : MonoBehaviour
         material.SetTexture("_FeatureTex", featureTexture);
 
         if (glyphs == null) glyphs = new TileGlyphs();
-        glyphs.Build(ActiveResourceTable);
+        glyphs.Build(ActiveResourceTable, GlyphFont, GlyphFontStyle, GlyphFontSize);
         material.SetTexture("_GlyphAtlas", glyphs.Atlas);
         material.SetFloat("_GlyphCoverageRed", glyphs.CoverageInRed ? 1f : 0f);
         material.SetVectorArray("_GlyphRect", glyphs.AtlasRect);
@@ -201,6 +222,58 @@ public class TileMap : MonoBehaviour
         featureTexture.LoadRawTextureData(featureTexData);
         featureTexture.Apply(false);
         featureTexDirty = false;
+    }
+
+    [Header("Letters")]
+    [Tooltip("The font of the resource letters and the robots. Assign a pixel font (Assets/Fonts/Px437_IBM_VGA_9x16.ttf); empty = Unity's built-in font.")]
+    public Font glyphFont;
+    // The font of the letters on tiles (resources, robots): the Tile Occupants choice of FontSettings, else glyphFont, else the built-in font.
+    public Font GlyphFont
+    {
+        get
+        {
+            if (FontSettings.Instance != null) return FontSettings.Instance.Get(FontSettings.Kind.TileOccupants).font;
+            return glyphFont != null ? glyphFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        }
+    }
+    // a pixel font must not be emboldened (it would smear); the smooth built-in font looks better bold
+    public FontStyle GlyphFontStyle
+    {
+        get
+        {
+            if (FontSettings.Instance != null) return FontSettings.StyleOf(FontSettings.Instance.Get(FontSettings.Kind.TileOccupants));
+            return glyphFont != null ? FontStyle.Normal : FontStyle.Bold;
+        }
+    }
+    public int GlyphFontSize
+    {
+        get
+        {
+            FontSettings fonts = FontSettings.Instance;
+            return fonts != null ? fonts.AtlasSize(fonts.Get(FontSettings.Kind.TileOccupants)) : 48;
+        }
+    }
+    // the textures the letters come from: Glyphs for the tile occupants (and the tile shader), DescriptorGlyphs for text drawn by the GPU (fog labels)
+    public TileGlyphs Glyphs { get { if (glyphs == null) glyphs = new TileGlyphs(); return glyphs; } }
+    public TileGlyphs DescriptorGlyphs { get { if (descriptorGlyphs == null) descriptorGlyphs = new TileGlyphs(); return descriptorGlyphs; } }
+    TileGlyphs descriptorGlyphs;
+
+    void OnEnable() { FontSettings.Changed += OnFontsChanged; }
+    void OnDisable() { FontSettings.Changed -= OnFontsChanged; }
+
+    // the font of a kind of text was changed in the settings: the letters are rendered again
+    void OnFontsChanged()
+    {
+        if (HasMap) RefreshView();                                       // rebuilds the occupant glyphs and the tile layer
+        RebuildDescriptorGlyphs();
+    }
+
+    public void RebuildDescriptorGlyphs()
+    {
+        FontSettings fonts = FontSettings.Instance;
+        if (fonts == null) { DescriptorGlyphs.Build(null, GlyphFont, GlyphFontStyle, GlyphFontSize); return; }
+        FontSettings.Option option = fonts.Get(FontSettings.Kind.Descriptors);
+        DescriptorGlyphs.Build(null, option.font, FontSettings.StyleOf(option), fonts.AtlasSize(option));
     }
 
     [Header("Level of detail (zoom)")]
@@ -339,6 +412,7 @@ public class TileMap : MonoBehaviour
     public float WorldSize { get; private set; }
     public float TileSize => Resolution > 0 ? WorldSize / Resolution : 0f;    // world units per tile side
     public float LastGenerateMilliseconds { get; private set; }
+    public string Timings { get; private set; } = "";                  // how long each stage of the last tile map took
 
     List<VoronoiCell> cells = new List<VoronoiCell>();
 
@@ -354,6 +428,7 @@ public class TileMap : MonoBehaviour
     Mesh quad;
     Material material;
 
+    public Material TileMaterial { get { return material; } }
     public bool ViewVisible => view != null && view.activeSelf;
     public bool HasMap => Owner.Length == Resolution * Resolution && Resolution > 0;
 
@@ -369,6 +444,7 @@ public class TileMap : MonoBehaviour
     public void Generate(List<VoronoiCell> regions, float worldSize)
     {
         var timer = System.Diagnostics.Stopwatch.StartNew();
+        var stages = new StageTimer();
         cells = new List<VoronoiCell>(regions);
         WorldSize = worldSize;
         Resolution = Mathf.Max(16, resolution);
@@ -393,10 +469,25 @@ public class TileMap : MonoBehaviour
         for (int i = 0; i < Owner.Length; i++) TilesPerCell[Owner[i]]++;
         for (int i = 0; i < n; i++) cells[i].tileCount = TilesPerCell[i];
 
+        stages.Lap("owner map");
         TileTerrain.Generate(this);
+        stages.Lap("terrain");
+        PlayerBase found;
+        string spawnReport;
+        PlayerSpawn.Find(this, out found, out spawnReport);
+        PlayerBase = found;
+        SpawnReport = spawnReport;
+        stages.Lap("spawn");
         FeatureGenerator.Generate(this);
+        stages.Lap("features");
 
         BuildView();
+        stages.Lap("view");
+        RebuildDescriptorGlyphs();
+        FogOfWar fog = GetComponent<FogOfWar>();
+        if (fog != null) fog.Initialize(this);                  // everything back into fog, the crash site cleared
+        stages.Lap("fog");
+        Timings = stages.ToString();
         LastGenerateMilliseconds = (float)timer.Elapsed.TotalMilliseconds;
     }
 
@@ -825,6 +916,7 @@ public class TileMap : MonoBehaviour
         if (texture != null) Destroy(texture);
         if (featureTexture != null) Destroy(featureTexture);
         if (glyphs != null) glyphs.Release();
+        if (descriptorGlyphs != null) descriptorGlyphs.Release();
         if (quad != null) Destroy(quad);
         if (material != null) Destroy(material);
         if (defaultBiomeTable != null) Destroy(defaultBiomeTable);

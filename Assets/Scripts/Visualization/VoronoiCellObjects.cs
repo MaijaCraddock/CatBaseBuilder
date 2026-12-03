@@ -7,7 +7,8 @@ public class VoronoiCellObjects : MonoBehaviour
     public Shader shader;
     public float perimeterWidth = 0.01f;
     public Color perimeterColor = new Color(0.05f, 0.05f, 0.08f, 1f);
-    public bool addColliders = true;
+    [Tooltip("Nothing uses physics (picking reads the tile arrays), so the 2000+ mesh colliders only cost cooking time and memory. Off by default.")]
+    public bool addColliders = false;
     public bool fitCamera = true;
     [Tooltip("Tectonic view overlay: radius of the pole marker and width of the equator band (positions come from PlanetAxis).")]
     public float poleRadius = 0.4f;
@@ -27,8 +28,16 @@ public class VoronoiCellObjects : MonoBehaviour
         // zoom and pan the map with the mouse (MapCamera); added here if the scene's camera does not have it yet
         if (fitCamera && Camera.main != null && Camera.main.orthographic && Camera.main.GetComponent<MapCamera>() == null)
             Camera.main.gameObject.AddComponent<MapCamera>();
+        if (GetComponent<FontSettings>() == null) gameObject.AddComponent<FontSettings>();                         // which font each kind of text uses
         if (GetComponent<TileInspector>() == null) gameObject.AddComponent<TileInspector>();       // left click a tile to see what it is
         if (GetComponent<PointOfInterestMarkers>() == null) gameObject.AddComponent<PointOfInterestMarkers>();   // markers for the points of interest
+        if (GetComponent<FogOfWar>() == null) gameObject.AddComponent<FogOfWar>();
+        if (GetComponent<FogLabelRenderer>() == null) gameObject.AddComponent<FogLabelRenderer>();                // the [?] labels, drawn by the GPU
+        if (GetComponent<SettingsMenu>() == null) gameObject.AddComponent<SettingsMenu>();                        // Esc / the Settings button                               // everything unexplored is hidden
+        if (GetComponent<BarbarianManager>() == null) gameObject.AddComponent<BarbarianManager>();                // wandering barbarian tribes
+        if (GetComponent<BarbarianRenderer>() == null) gameObject.AddComponent<BarbarianRenderer>();
+        if (GetComponent<VoronoiGridOverlay>() == null) gameObject.AddComponent<VoronoiGridOverlay>();
+        if (GetComponent<RobotManager>() == null) gameObject.AddComponent<RobotManager>();                       // gathering robots and their temporary button
         GameInput input = GameInput.GetOrCreate();
         input.OnRegenerateAction += GameInput_OnRegenerateAction;
         input.OnCycleViewAction += GameInput_OnCycleViewAction;
@@ -66,12 +75,22 @@ public class VoronoiCellObjects : MonoBehaviour
         if (tm != null) tm.CycleLayer();
     }
 
+    GUIStyle statusStyle;
+    int statusStyleVersion = -1;
+
     // {view} is replaced with the current view mode, so the label follows the T key between generations
     void OnGUI()
     {
+        if (ShipScreen.IsOpen) return;                    // the ship screen covers the world
         TileMap tm = GetComponent<TileMap>();
         string text = status.Replace("{view}", viewMode.ToString()).Replace("{layer}", tm != null ? tm.layer.ToString() : "");
-        GUI.Label(new Rect(10, 10, 1800, 24), text);
+        if (statusStyle == null || statusStyleVersion != FontSettings.Version)
+        {
+            statusStyle = new GUIStyle(GUI.skin.label) { wordWrap = false, clipping = TextClipping.Overflow };
+            if (FontSettings.Instance != null) FontSettings.Instance.StyleDescriptor(statusStyle, 16);
+            statusStyleVersion = FontSettings.Version;
+        }
+        GUI.Label(new Rect(10, 10, 1900, 28), text, statusStyle);
     }
 
     // live tweaking from the inspector while playing
@@ -79,14 +98,49 @@ public class VoronoiCellObjects : MonoBehaviour
 
 
 
+    // Builds a world. A map whose player cannot crash land (no spot 15 tiles from water on a continent in a free corner, see
+    // PlayerSpawn) is thrown away and the next seed is tried; the seed shown is the one that was kept. The same starting seed
+    // always ends on the same world.
     [ContextMenu("Regenerate")]
     public void Generate()
     {
+        TileMap tm = GetComponent<TileMap>();
+        int limit = tm != null ? tm.spawnDiscardLimit : 1;
+        int discarded = 0;
+        string firstReason = "";
+        for (int attempt = 0; attempt < limit; attempt++)
+        {
+            GenerateOnce();
+            if (tm == null || tm.SpawnFound) break;
+            if (discarded == 0) firstReason = tm.SpawnReport;
+            discarded++;
+            Debug.Log("Seed " + WorldSettings.Instance.seed + " discarded: " + tm.SpawnReport);
+            if (attempt == limit - 1) { Debug.LogWarning("No map with a valid crash site in " + limit + " seeds; keeping seed " + WorldSettings.Instance.seed + " without a player."); break; }
+            WorldSettings.Instance.SetSeed();
+            WorldNoise.Instance.SetOffsets();
+        }
+        if (discarded > 0 && tm != null && tm.SpawnFound) status += " | " + discarded + " map(s) discarded (" + firstReason + ")";
+        else if (tm != null && !tm.SpawnFound) status += " | NO CRASH SITE";
+    }
+
+    // how long each stage of the last world took
+    public string Timings { get; private set; } = "";
+
+    void GenerateOnce()
+    {
+        var stages = new StageTimer();
+        RobotManager robotManager = GetComponent<RobotManager>();
+        if (robotManager != null) robotManager.Clear();
+        BarbarianManager barbarians = GetComponent<BarbarianManager>();
+        if (barbarians != null) barbarians.Clear();
         Clear();
+        stages.Lap("clear");
         //Select sites from a Poisson Disc sample
         List<Vector2> sites = PoissonDiscSampler.GenerateN(WorldSettings.Instance.worldSize, WorldSettings.Instance.worldSize, WorldSettings.Instance.siteCount);
         //create voronoi from sites, with play area as bounding box
+        stages.Lap("poisson sites");
         DCEL diagram = new Voronoi().GenerateVoronoiDiagram(sites, new Vector2(WorldSettings.Instance.worldSize, WorldSettings.Instance.worldSize), new Vector2(0, 0));
+        stages.Lap("voronoi");
         
         EnsureMaterial();
 
@@ -101,9 +155,12 @@ public class VoronoiCellObjects : MonoBehaviour
             CreateCell(id, face, poly);
             built++;
         }
+        stages.Lap("cell objects");
         GetComponent<Tectonics>().GenerateTectonics(transform);
+        stages.Lap("tectonics");
         Heightmap heightmap = GetComponent<Heightmap>();
         if (heightmap != null) heightmap.Generate();
+        stages.Lap("heightmap");
         TileMap tileMap = GetComponent<TileMap>();
         if (tileMap != null)
         {
@@ -115,12 +172,17 @@ public class VoronoiCellObjects : MonoBehaviour
             }
             tileMap.Generate(regions, WorldSettings.Instance.worldSize);
         }
+        stages.Lap("tile map");
+        if (barbarians != null) barbarians.Generate();
+        stages.Lap("barbarians");
         BuildGuides();
         UpdateArrows();
         FitCamera();
+        stages.Lap("guides");
+        Timings = stages.ToString() + (tileMap != null ? "  [tile map: " + tileMap.Timings + "]" : "");
         status = $"seed {WorldSettings.Instance.seed} | {built} cell objects | R = new seed | T = toggle view ({{view}})"
                + (heightmap != null ? " | " + heightmap.Summary : "")
-               + (tileMap != null ? " | Y = tile layer ({layer}) | " + tileMap.TerrainSummary : "");
+               + (tileMap != null ? " | Y = tile layer ({layer}) | " + tileMap.TerrainSummary + " | " + tileMap.SpawnReport : "");
     }
 
     void CreateCell(int id, Face face, List<Vector2> poly)

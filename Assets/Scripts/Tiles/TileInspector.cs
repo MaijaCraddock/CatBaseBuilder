@@ -25,12 +25,20 @@ public class TileInspector : MonoBehaviour
     [Tooltip("Below this share of tile visibility (see TileMap.TileAlpha) a selection is a whole region, not a tile.")]
     [Range(0f, 1f)] public float regionModeBelowTileAlpha = 0.5f;
     int statsRegion = -1; float statsStamp; List<string> statsLines = new List<string>();
-    Texture2D white;
+    Texture2D white, softLine;
     GUIStyle boxStyle, titleStyle, lineStyle;
+    int styleVersion = -1;
 
     public bool HasSelection { get { return hasSelection; } }
     public bool RegionMode { get { return tileMap != null && tileMap.TileAlpha < regionModeBelowTileAlpha; } }
     public Vector2Int SelectedTile { get { return new Vector2Int(selectedX, selectedY); } }
+
+    bool pointerOverUi;                                               // sampled once a frame: asking from inside the input callback is unreliable
+
+    void Update()
+    {
+        pointerOverUi = UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
+    }
 
     void Start()
     {
@@ -48,14 +56,25 @@ public class TileInspector : MonoBehaviour
     void GameInput_OnSelectAction(object sender, EventArgs e)
     {
         GameInput input = GameInput.Instance;
+        // a click on a UI button, panel or list is not a tile click (asked of the UI right now, not from last frame's flag), nor is any click on the ship screen
+        if (pointerOverUi || ShipScreen.IsOpen || (input != null && UiKit.IsOverUi(input.GetPointerPosition()))) return;
         Camera cam = Camera.main;
         if (input == null || cam == null || tileMap == null || !tileMap.HasMap || !input.IsPointerInsideScreen()) { hasSelection = false; return; }
 
         Vector2 pointer = input.GetPointerPosition();
         Vector3 world = cam.ScreenToWorldPoint(new Vector3(pointer.x, pointer.y, 0f));
         Vector3 local = transform.InverseTransformPoint(world);                  // the tile map lives in the board's own space
-        if (tileMap.TryWorldToTile(new Vector2(local.x, local.y), out int x, out int y)) Select(x, y);
-        else hasSelection = false;
+        RobotManager robots = GetComponent<RobotManager>();
+        if (tileMap.TryWorldToTile(new Vector2(local.x, local.y), out int x, out int y))
+        {
+            Select(x, y);
+            if (robots != null)
+            {
+                float tilesPerPixel = 2f * cam.orthographicSize / Mathf.Max(cam.pixelHeight, 1) / tileMap.TileSize;
+                robots.Select(robots.FindRobotNear(x, y, Mathf.Max(1.5f, 14f * tilesPerPixel)));   // a robot within a few pixels of the click
+            }
+        }
+        else { hasSelection = false; if (robots != null) robots.Select(null); }
     }
 
     public void Select(int x, int y)
@@ -73,9 +92,21 @@ public class TileInspector : MonoBehaviour
         var lines = new List<string>();
         if (!hasSelection || tileMap == null || !tileMap.HasMap || selectedX < 0 || selectedY < 0 || selectedX >= tileMap.Resolution || selectedY >= tileMap.Resolution) return lines;
 
-        if (RegionMode) return DescribeRegion();
+        RobotManager robotsHere = GetComponent<RobotManager>();
+        if (robotsHere != null && robotsHere.Selected != null)
+        {
+            lines.AddRange(robotsHere.Selected.Describe().Split('\n'));
+            lines.Add("");
+        }
+        if (RegionMode) { lines.AddRange(DescribeRegion()); return lines; }
         int i = tileMap.IndexOf(selectedX, selectedY);
         VoronoiCell region = tileMap.OwnerCell(selectedX, selectedY);
+        FogOfWar fog = GetComponent<FogOfWar>();
+        if (fog != null && fog.Ready && fog.fogEnabled)                    // what the fog hides cannot be inspected
+        {
+            if (RegionMode && !fog.IsCellRevealed(region.cellId)) { lines.Add("Region " + region.cellId); lines.Add("[?] Unexplored"); lines.Add(Mathf.RoundToInt(fog.ClearedShare(region.cellId) * 100f) + "% cleared"); return lines; }
+            if (!RegionMode && !fog.IsTileVisible(i)) { lines.Add("Tile " + selectedX + ", " + selectedY); lines.Add("[?] Unexplored"); return lines; }
+        }
         bool haveValues = tileMap.Terrain.Length == tileMap.Owner.Length;
 
         lines.Add("Tile " + selectedX + ", " + selectedY);
@@ -85,7 +116,13 @@ public class TileInspector : MonoBehaviour
             lines.Add("Terrain: " + terrain);
             lines.Add("Biome: " + tileMap.ActiveBiomeTable.NameOf(tileMap.Biome[i]));
             int feature = tileMap.Feature.Length == tileMap.Owner.Length ? tileMap.Feature[i] : 0;
-            if (feature >= TileMap.PoiFeatureBase)
+            if (feature == TileMap.CraterFeature || feature == TileMap.ShipFeature)
+            {
+                lines.Add(tileMap.FeatureName(feature) + " (player's crash site)");
+                PlayerBase pb = tileMap.PlayerBase;
+                if (pb != null) lines.Add(pb.clearance.ToString("F0") + " tiles from water");
+            }
+            else if (feature >= TileMap.PoiFeatureBase)
             {
                 foreach (PointOfInterest poi in tileMap.PointsOfInterest)
                     if (poi.Contains(selectedX, selectedY))
@@ -118,6 +155,9 @@ public class TileInspector : MonoBehaviour
     {
         var lines = new List<string>();
         VoronoiCell region = tileMap.OwnerCell(selectedX, selectedY);
+        FogOfWar regionFog = GetComponent<FogOfWar>();
+        if (regionFog != null && regionFog.Ready && regionFog.fogEnabled && !regionFog.IsCellRevealed(region.cellId))
+            return new List<string> { "Region " + region.cellId, "[?] Unexplored", Mathf.RoundToInt(regionFog.ClearedShare(region.cellId) * 100f) + "% cleared" };
         if (statsRegion == region.cellId && statsStamp == tileMap.TerrainMilliseconds && statsLines.Count > 0) return statsLines;
 
         int n = tileMap.Owner.Length, count = 0, landCount = 0;
@@ -209,11 +249,18 @@ public class TileInspector : MonoBehaviour
         Matrix4x4 old = GUI.matrix; Color oldColor = GUI.color;
         GUI.color = color;
         GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, a);
-        GUI.DrawTexture(new Rect(a.x, a.y - width * 0.5f, len, width), white);
+        // the line texture fades out across its last pixel on each side (bilinear), which antialiases the diagonal edges;
+        // it is one pixel wider on each side to hold the fade, and the ends overlap by a pixel so corners stay closed
+        float soft = width + 2f;
+        GUI.DrawTexture(new Rect(a.x - 1f, a.y - soft * 0.5f, len + 2f, soft), softLine);
         GUI.matrix = old; GUI.color = oldColor;
     }
 
-    void OnGUI()    {
+    void OnGUI()
+    {
+        if (ShipScreen.IsOpen) return;
+        RobotManager robotManager = GetComponent<RobotManager>();
+        if (robotManager != null && robotManager.Selected != null && hasSelection) { Vector2Int at = robotManager.Selected.CurrentTile; selectedX = at.x; selectedY = at.y; }   // it follows the robot
         if (!hasSelection || tileMap == null || !tileMap.HasMap) return;
         Camera cam = Camera.main;
         if (cam == null) return;
@@ -240,7 +287,7 @@ public class TileInspector : MonoBehaviour
 
         List<string> lines = Describe();
         if (lines.Count == 0) return;
-        const float pad = 8f, lineHeight = 18f;
+        const float pad = 8f, lineHeight = 21f;
         float height = pad * 2f + lines.Count * lineHeight + 2f;
         Rect panel = new Rect(center.x + size * 0.5f + 10f, center.y - 12f, panelWidth, height);
         if (panel.xMax > Screen.width - 4f) panel.x = center.x - size * 0.5f - 10f - panelWidth;      // flip to the other side near the edge
@@ -260,14 +307,28 @@ public class TileInspector : MonoBehaviour
             white.SetPixel(0, 0, Color.white);
             white.Apply();
         }
-        if (boxStyle != null) return;
+        if (softLine == null)
+        {
+            // 1 x 4 vertical profile (clear, solid, solid, clear) stretched over the line: bilinear filtering ramps each edge over a quarter
+            // of the quad, which is about 1.25 px for the 3 px line and 1.75 px for the 5 px one
+            const int h = 4;
+            softLine = new Texture2D(1, h, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            for (int i = 0; i < h; i++) softLine.SetPixel(0, i, new Color(1f, 1f, 1f, (i == 0 || i == h - 1) ? 0f : 1f));
+            softLine.Apply();
+        }
+        if (boxStyle != null && styleVersion == FontSettings.Version) return;
         var back = new Texture2D(1, 1, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
         back.SetPixel(0, 0, new Color(0.05f, 0.06f, 0.09f, 0.88f));
         back.Apply();
         boxStyle = new GUIStyle(GUI.skin.box) { normal = { background = back } };
-        lineStyle = new GUIStyle(GUI.skin.label) { fontSize = 13, normal = { textColor = Color.white }, clipping = TextClipping.Overflow };
-        titleStyle = new GUIStyle(lineStyle) { fontStyle = FontStyle.Bold, normal = { textColor = new Color(1f, 0.9f, 0.4f) } };
-    }
+        lineStyle = new GUIStyle(GUI.skin.label) { normal = { textColor = Color.white }, clipping = TextClipping.Overflow };
+        titleStyle = new GUIStyle(lineStyle) { normal = { textColor = new Color(1f, 0.9f, 0.4f) } };
+        if (FontSettings.Instance != null)
+        {
+            FontSettings.Instance.StyleDescriptor(lineStyle, 16);
+            FontSettings.Instance.StyleDescriptor(titleStyle, 16);
+        }
+        styleVersion = FontSettings.Version;    }
 
     // a square outline, dark under light so it shows on any terrain
     void DrawSquare(Rect r, Color color)

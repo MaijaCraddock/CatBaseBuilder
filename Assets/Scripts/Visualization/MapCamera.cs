@@ -94,7 +94,8 @@ public class MapCamera : MonoBehaviour
 
         // mouse wheel: zoom towards the pointer
         float zoom = input.GetZoomNotches();
-        if (Mathf.Abs(zoom) > 0.001f && input.IsPointerInsideScreen()) ZoomAt(input.GetPointerPosition(), zoom);
+        bool overUi = Mathf.Abs(zoom) > 0.001f && UiKit.IsOverUi(input.GetPointerPosition());        // the wheel belongs to a slider or a list there
+        if (Mathf.Abs(zoom) > 0.001f && !overUi && input.IsPointerInsideScreen()) ZoomAt(input.GetPointerPosition(), zoom);
 
         // middle / right mouse: drag the map (the point grabbed stays under the pointer)
         Vector2 pointer = input.GetPointerPosition();
@@ -116,6 +117,16 @@ public class MapCamera : MonoBehaviour
         float half = BoardSize * 0.5f;
         cam.orthographicSize = MaxSize;
         cam.transform.position = new Vector3(half, half, cam.transform.position.z);
+    }
+
+    // Centers the view on a world point; when the view shows more than `halfHeightTiles` tiles from the middle to the top it zooms in to that.
+    public void FocusOn(Vector3 world, float halfHeightTiles)
+    {
+        if (cam == null) cam = GetComponent<Camera>();
+        float tile = BoardSize / Mathf.Max(TileResolution, 1);
+        cam.orthographicSize = Mathf.Clamp(Mathf.Min(cam.orthographicSize, halfHeightTiles * tile), MinSize, MaxSize);
+        cam.transform.position = new Vector3(world.x, world.y, cam.transform.position.z);
+        ClampToBoard();
     }
 
     // Zooms by 'notches' (positive = in) keeping the world point under screenPoint where it is on screen.
